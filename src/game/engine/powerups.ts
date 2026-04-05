@@ -1,4 +1,4 @@
-import type { PowerUp, ActivePowerUp, GameState, GameConfig } from "../../types";
+import type { PowerUp, GameState, GameConfig } from "../../types";
 import { PowerUpType } from "../../types";
 import { getOccupiedPositions, getSafeRandomPosition } from "./grid";
 

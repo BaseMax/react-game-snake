@@ -1,5 +1,6 @@
-import type { GameState, GameConfig, Position, ActivePowerUp } from "../../types";
-import { PowerUpType } from "../../types";
+import type { GameState, GameConfig, Position } from "../../types";
+import { Direction, PowerUpType } from "../../types";
+import { getPowerUpDisplay } from "../utils";
 
 interface RenderColors {
   background: string;
@@ -10,9 +11,6 @@ interface RenderColors {
   food: string;
   foodGlow: string;
   obstacle: string;
-  powerUpSlowMotion: string;
-  powerUpDoublePoints: string;
-  powerUpGhost: string;
   debugGrid: string;
   debugText: string;
 }
@@ -26,28 +24,9 @@ const COLORS: RenderColors = {
   food: "#ef4444",
   foodGlow: "rgba(239, 68, 68, 0.3)",
   obstacle: "#64748b",
-  powerUpSlowMotion: "#3b82f6",
-  powerUpDoublePoints: "#f59e0b",
-  powerUpGhost: "#a855f7",
   debugGrid: "rgba(100, 116, 139, 0.15)",
   debugText: "rgba(148, 163, 184, 0.7)",
 };
-
-function getPowerUpColor(type: PowerUpType): string {
-  switch (type) {
-    case PowerUpType.SlowMotion: return COLORS.powerUpSlowMotion;
-    case PowerUpType.DoublePoints: return COLORS.powerUpDoublePoints;
-    case PowerUpType.Ghost: return COLORS.powerUpGhost;
-  }
-}
-
-function getPowerUpSymbol(type: PowerUpType): string {
-  switch (type) {
-    case PowerUpType.SlowMotion: return "⏱";
-    case PowerUpType.DoublePoints: return "×2";
-    case PowerUpType.Ghost: return "👻";
-  }
-}
 
 export function render(
   ctx: CanvasRenderingContext2D,
@@ -74,7 +53,7 @@ export function render(
     drawPowerUp(ctx, state.powerUp.position, state.powerUp.type, cellSize, frameCount);
   }
 
-  drawSnake(ctx, state, cellSize, frameCount);
+  drawSnake(ctx, state, cellSize);
 
   if (config.debugMode) {
     drawDebugInfo(ctx, state, frameCount);
@@ -110,7 +89,6 @@ function drawSnake(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
-  _frameCount: number,
 ): void {
   const ghostMode = state.activePowerUps.some((p) => p.type === PowerUpType.Ghost);
   const padding = 1;
@@ -161,25 +139,22 @@ function drawSnakeEyes(
   let e1x: number, e1y: number, e2x: number, e2y: number;
 
   switch (dir) {
-    case "UP":
+    case Direction.Up:
       e1x = cx - eyeOffset; e1y = cy - eyeOffset;
       e2x = cx + eyeOffset; e2y = cy - eyeOffset;
       break;
-    case "DOWN":
+    case Direction.Down:
       e1x = cx - eyeOffset; e1y = cy + eyeOffset;
       e2x = cx + eyeOffset; e2y = cy + eyeOffset;
       break;
-    case "LEFT":
+    case Direction.Left:
       e1x = cx - eyeOffset; e1y = cy - eyeOffset;
       e2x = cx - eyeOffset; e2y = cy + eyeOffset;
       break;
-    case "RIGHT":
+    case Direction.Right:
       e1x = cx + eyeOffset; e1y = cy - eyeOffset;
       e2x = cx + eyeOffset; e2y = cy + eyeOffset;
       break;
-    default:
-      e1x = cx - eyeOffset; e1y = cy - eyeOffset;
-      e2x = cx + eyeOffset; e2y = cy - eyeOffset;
   }
 
   ctx.beginPath();
@@ -225,7 +200,7 @@ function drawPowerUp(
   const cy = position.y * cellSize + cellSize / 2;
   const pulse = Math.sin(frameCount * 0.12) * 2;
   const radius = cellSize * 0.4;
-  const color = getPowerUpColor(type);
+  const { color, symbol } = getPowerUpDisplay(type);
 
   ctx.shadowColor = color;
   ctx.shadowBlur = 12 + pulse;
@@ -238,7 +213,6 @@ function drawPowerUp(
   ctx.shadowColor = "transparent";
   ctx.shadowBlur = 0;
 
-  const symbol = getPowerUpSymbol(type);
   ctx.fillStyle = "#fff";
   ctx.font = `${cellSize * 0.4}px sans-serif`;
   ctx.textAlign = "center";

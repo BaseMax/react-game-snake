@@ -18,7 +18,6 @@ function writeToStorage(score: number): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, String(score));
   } catch {
-    // localStorage not available
   }
 }
 
