@@ -21,7 +21,7 @@ export enum Difficulty {
 export enum PowerUpType {
   SlowMotion = "SLOW_MOTION",
   DoublePoints = "DOUBLE_POINTS",
-  Ghost = "GHOST",
+  Phase = "PHASE",
 }
 
 export interface Position {

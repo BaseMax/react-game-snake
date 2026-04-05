@@ -20,9 +20,9 @@ const POWER_UP_DISPLAY: Record<PowerUpType, PowerUpDisplayInfo> = {
     color: "#f59e0b",
     tailwindColor: "text-amber-400",
   },
-  [PowerUpType.Ghost]: {
-    label: "Ghost",
-    symbol: "👻",
+  [PowerUpType.Phase]: {
+    label: "Phase",
+    symbol: "✨",
     color: "#a855f7",
     tailwindColor: "text-purple-400",
   },

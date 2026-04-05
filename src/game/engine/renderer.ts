@@ -7,7 +7,7 @@ interface RenderColors {
   grid: string;
   snakeHead: string;
   snakeBody: string;
-  snakeGhost: string;
+  snakePhase: string;
   food: string;
   foodGlow: string;
   obstacle: string;
@@ -20,7 +20,7 @@ const COLORS: RenderColors = {
   grid: "#1e293b",
   snakeHead: "#22c55e",
   snakeBody: "#16a34a",
-  snakeGhost: "rgba(34, 197, 94, 0.4)",
+  snakePhase: "rgba(34, 197, 94, 0.4)",
   food: "#ef4444",
   foodGlow: "rgba(239, 68, 68, 0.3)",
   obstacle: "#64748b",
@@ -47,13 +47,12 @@ export function render(
   }
 
   drawObstacles(ctx, state, cellSize);
+  drawSnake(ctx, state, cellSize);
   drawFood(ctx, state, cellSize, frameCount);
 
   if (state.powerUp) {
     drawPowerUp(ctx, state.powerUp.position, state.powerUp.type, cellSize, frameCount);
   }
-
-  drawSnake(ctx, state, cellSize);
 
   if (config.debugMode) {
     drawDebugInfo(ctx, state, frameCount);
@@ -90,15 +89,15 @@ function drawSnake(
   state: GameState,
   cellSize: number,
 ): void {
-  const ghostMode = state.activePowerUps.some((p) => p.type === PowerUpType.Ghost);
+  const phaseMode = state.activePowerUps.some((p) => p.type === PowerUpType.Phase);
   const padding = 1;
 
   for (let i = state.snake.length - 1; i >= 0; i--) {
     const seg = state.snake[i];
     const isHead = i === 0;
 
-    if (ghostMode) {
-      ctx.fillStyle = isHead ? COLORS.snakeHead : COLORS.snakeGhost;
+    if (phaseMode) {
+      ctx.fillStyle = isHead ? COLORS.snakeHead : COLORS.snakePhase;
       ctx.globalAlpha = isHead ? 0.8 : 0.4;
     } else {
       const brightness = isHead ? 1 : Math.max(0.5, 1 - (i / state.snake.length) * 0.5);

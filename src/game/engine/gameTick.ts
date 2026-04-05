@@ -3,7 +3,7 @@ import { GameStatus } from "../../types";
 import { moveSnake, growSnake, advanceSnake } from "./snake";
 import { spawnFood } from "./food";
 import { checkCollisions } from "./collision";
-import { trySpawnPowerUp, activatePowerUp, updateActivePowerUps, getScoreMultiplier, getSpeedMultiplier, isGhostMode } from "./powerups";
+import { trySpawnPowerUp, activatePowerUp, updateActivePowerUps, getScoreMultiplier, getSpeedMultiplier, isPhaseMode } from "./powerups";
 
 export interface TickResult {
   ate: boolean;
@@ -36,7 +36,7 @@ export function gameTick(state: GameState, config: GameConfig, now: number): Tic
   const collisions = checkCollisions(newHead, state, config);
 
   if (collisions.wall || collisions.obstacle) {
-    if (!isGhostMode(state)) {
+    if (!isPhaseMode(state)) {
       state.status = GameStatus.GameOver;
       result.died = true;
       return result;
@@ -49,7 +49,7 @@ export function gameTick(state: GameState, config: GameConfig, now: number): Tic
   }
 
   if (collisions.self) {
-    if (!isGhostMode(state)) {
+    if (!isPhaseMode(state)) {
       state.status = GameStatus.GameOver;
       result.died = true;
       return result;

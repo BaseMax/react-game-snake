@@ -1,11 +1,8 @@
-export { createInitialState, resetGame } from "./gameState";
+export { createInitialState } from "./gameState";
 export { gameTick } from "./gameTick";
 export type { TickResult } from "./gameTick";
 export { render } from "./renderer";
-export { moveSnake, growSnake, advanceSnake, canChangeDirection, changeDirection, getInitialSnake } from "./snake";
-export { spawnFood, createInitialFood } from "./food";
+export { changeDirection } from "./snake";
 export { checkCollisions } from "./collision";
 export type { CollisionResult } from "./collision";
-export { generateObstacles } from "./obstacles";
-export { trySpawnPowerUp, activatePowerUp, updateActivePowerUps, hasPowerUp, getScoreMultiplier, getSpeedMultiplier, isGhostMode } from "./powerups";
-export { isPositionEqual, isPositionInList, isInBounds, getRandomPosition, getSafeRandomPosition, getOccupiedPositions } from "./grid";
+export { isPositionEqual, isInBounds, getSafeRandomPosition } from "./grid";

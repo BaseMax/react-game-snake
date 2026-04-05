@@ -1,10 +1,9 @@
 import type { Food, Position, GameState, GameConfig } from "../../types";
 import { getOccupiedPositions, getSafeRandomPosition } from "./grid";
 
-const FALLBACK_POSITION: Position = { x: 0, y: 0 };
-
 function createFood(gridWidth: number, gridHeight: number, occupied: Position[]): Food {
-  const position = getSafeRandomPosition(gridWidth, gridHeight, occupied) ?? FALLBACK_POSITION;
+  const position = getSafeRandomPosition(gridWidth, gridHeight, occupied)
+    ?? { x: Math.floor(gridWidth / 2), y: 0 };
   return { position, spawnTime: performance.now() };
 }
 

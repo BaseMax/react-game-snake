@@ -29,7 +29,3 @@ export function createInitialState(config: GameConfig): GameState {
     foodEaten: 0,
   };
 }
-
-export function resetGame(config: GameConfig): GameState {
-  return createInitialState(config);
-}

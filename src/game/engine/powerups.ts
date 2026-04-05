@@ -2,7 +2,7 @@ import type { PowerUp, GameState, GameConfig } from "../../types";
 import { PowerUpType } from "../../types";
 import { getOccupiedPositions, getSafeRandomPosition } from "./grid";
 
-const POWER_UP_TYPES = [PowerUpType.SlowMotion, PowerUpType.DoublePoints, PowerUpType.Ghost];
+const POWER_UP_TYPES = [PowerUpType.SlowMotion, PowerUpType.DoublePoints, PowerUpType.Phase];
 
 export function trySpawnPowerUp(state: GameState, config: GameConfig): PowerUp | null {
   if (state.powerUp) return null;
@@ -50,6 +50,6 @@ export function getSpeedMultiplier(state: GameState): number {
   return hasPowerUp(state, PowerUpType.SlowMotion) ? 0.5 : 1;
 }
 
-export function isGhostMode(state: GameState): boolean {
-  return hasPowerUp(state, PowerUpType.Ghost);
+export function isPhaseMode(state: GameState): boolean {
+  return hasPowerUp(state, PowerUpType.Phase);
 }

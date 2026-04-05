@@ -126,7 +126,7 @@ export function GameOverlay({
           <div className="grid grid-cols-3 gap-1 text-[10px] text-center">
             <span className="bg-slate-800 rounded px-1 py-1 text-blue-400">⏱ Slow Motion</span>
             <span className="bg-slate-800 rounded px-1 py-1 text-amber-400">×2 Double Points</span>
-            <span className="bg-slate-800 rounded px-1 py-1 text-purple-400">👻 Ghost Mode</span>
+            <span className="bg-slate-800 rounded px-1 py-1 text-purple-400">✨ Phase Mode</span>
           </div>
         </div>
 

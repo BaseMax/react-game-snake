@@ -1,14 +1,4 @@
-import type { ReactNode } from "react";
-import type { Difficulty, GameStatus, ActivePowerUp } from "./game";
-
-export interface UiState {
-  status: GameStatus;
-  score: number;
-  level: number;
-  speed: number;
-  highScore: number;
-  activePowerUps: ActivePowerUp[];
-}
+import type { Difficulty, Direction, GameStatus, ActivePowerUp } from "./game";
 
 export interface GameHUDProps {
   score: number;
@@ -31,12 +21,8 @@ export interface GameOverlayProps {
   onResume: () => void;
 }
 
-export interface OverlayProps {
-  children: ReactNode;
-}
-
 export interface DPadProps {
-  onDirection: (dir: import("./game").Direction) => void;
+  onDirection: (dir: Direction) => void;
 }
 
 export interface GameBoardProps {

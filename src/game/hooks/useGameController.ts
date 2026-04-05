@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { GameStatus, Direction, type GameState, type GameConfig } from "../../types";
 import { createInitialState, gameTick, render, changeDirection } from "../engine";
 import { createGameConfig } from "../../config";
@@ -125,26 +125,23 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
     }));
   }, [selectedDifficulty, obstaclesEnabled, renderFrame]);
 
+  const resumeGame = useCallback(() => {
+    const state = stateRef.current;
+    if (state.status !== GameStatus.Paused) return;
+    state.status = GameStatus.Playing;
+    state.lastMoveTime = performance.now();
+    setControllerState((prev) => ({ ...prev, status: GameStatus.Playing }));
+  }, []);
+
   const onPause = useCallback(() => {
     const state = stateRef.current;
     if (state.status === GameStatus.Playing) {
       state.status = GameStatus.Paused;
       setControllerState((prev) => ({ ...prev, status: GameStatus.Paused }));
     } else if (state.status === GameStatus.Paused) {
-      state.status = GameStatus.Playing;
-      state.lastMoveTime = performance.now();
-      setControllerState((prev) => ({ ...prev, status: GameStatus.Playing }));
+      resumeGame();
     }
-  }, []);
-
-  const onResume = useCallback(() => {
-    const state = stateRef.current;
-    if (state.status === GameStatus.Paused) {
-      state.status = GameStatus.Playing;
-      state.lastMoveTime = performance.now();
-      setControllerState((prev) => ({ ...prev, status: GameStatus.Playing }));
-    }
-  }, []);
+  }, [resumeGame]);
 
   const onSelectDifficulty = useCallback((d: Difficulty) => {
     setSelectedDifficulty(d);
@@ -161,19 +158,23 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
 
   useInput(onDirection, onPause, onStart);
 
-  if (controllerState.highScore !== highScore) {
-    setControllerState((prev) => ({ ...prev, highScore }));
-  }
-  if (controllerState.lastScore !== lastScore) {
-    setControllerState((prev) => ({ ...prev, lastScore }));
-  }
+  useEffect(() => {
+    setControllerState((prev) => {
+      if (prev.highScore === highScore && prev.lastScore === lastScore) return prev;
+      return { ...prev, highScore, lastScore };
+    });
+  }, [highScore, lastScore]);
+
+  useEffect(() => {
+    renderFrame();
+  }, [renderFrame]);
 
   return {
     ...controllerState,
     activePowerUps: stateRef.current.activePowerUps,
     onStart,
     onPause,
-    onResume,
+    onResume: resumeGame,
     onDirection,
     onSelectDifficulty,
     onToggleObstacles,
