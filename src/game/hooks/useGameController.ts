@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
-import { GameStatus, Direction, type GameState, type GameConfig } from "../../types";
+import { GameStatus, Direction, type ActivePowerUp, type GameState, type GameConfig } from "../../types";
 import { createInitialState, gameTick, render, changeDirection } from "../engine";
 import { createGameConfig } from "../../config";
 import { Difficulty } from "../../types";
@@ -8,15 +8,27 @@ import { useInput } from "./useInput";
 import { useHighScore } from "./useHighScore";
 import { playEat, playPowerUp, playGameOver, playLevelUp, playStart } from "../sound";
 
+function arePowerUpsEqual(a: readonly ActivePowerUp[], b: readonly ActivePowerUp[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const current = a[i];
+    const next = b[i];
+    if (!current || !next) return false;
+    if (current.type !== next.type || current.expiresAt !== next.expiresAt) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export interface GameControllerState {
   status: GameStatus;
   score: number;
   level: number;
   speed: number;
-  highScore: number;
-  lastScore: number;
   selectedDifficulty: Difficulty;
   obstaclesEnabled: boolean;
+  activePowerUps: ActivePowerUp[];
 }
 
 export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
@@ -24,25 +36,35 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
   const [obstaclesEnabled, setObstaclesEnabled] = useState(false);
   const { highScore, lastScore, submitScore } = useHighScore();
 
-  const configRef = useRef<GameConfig>(createGameConfig(selectedDifficulty, { obstaclesEnabled }));
-  const stateRef = useRef<GameState>(createInitialState(configRef.current));
+  const [initialConfig] = useState<GameConfig>(() =>
+    createGameConfig(Difficulty.Medium, { obstaclesEnabled: false }),
+  );
+  const configRef = useRef<GameConfig>(initialConfig);
+  const stateRef = useRef<GameState>(createInitialState(initialConfig));
   const frameCountRef = useRef(0);
+  const [, setHudTick] = useState(0);
+  const [canvasSize, setCanvasSize] = useState(() => ({
+    width: initialConfig.gridWidth * initialConfig.cellSize,
+    height: initialConfig.gridHeight * initialConfig.cellSize,
+  }));
 
   const [controllerState, setControllerState] = useState<GameControllerState>({
     status: GameStatus.Idle,
     score: 0,
     level: 1,
-    speed: configRef.current.initialSpeed,
-    highScore,
-    lastScore: 0,
+    speed: initialConfig.initialSpeed,
     selectedDifficulty,
     obstaclesEnabled,
+    activePowerUps: [],
   });
 
-  const syncUiState = useCallback(() => {
+  const syncUiState = useCallback((now: number) => {
     const s = stateRef.current;
+    const nextPowerUps = s.activePowerUps.map((p) => ({ ...p }));
+
     setControllerState((prev) => {
       if (
+        arePowerUpsEqual(prev.activePowerUps, nextPowerUps) &&
         prev.status === s.status &&
         prev.score === s.score &&
         prev.level === s.level &&
@@ -56,8 +78,14 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
         score: s.score,
         level: s.level,
         speed: s.speed,
+        activePowerUps: nextPowerUps,
       };
     });
+
+    if (s.activePowerUps.length > 0) {
+      const nextTick = Math.floor(now / 250);
+      setHudTick((prev) => (prev === nextTick ? prev : nextTick));
+    }
   }, []);
 
   const renderFrame = useCallback(() => {
@@ -85,7 +113,7 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
 
       frameCountRef.current++;
       renderFrame();
-      syncUiState();
+      syncUiState(timestamp);
     },
     [renderFrame, syncUiState, submitScore],
   );
@@ -110,6 +138,10 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
     newState.status = GameStatus.Playing;
     newState.lastMoveTime = performance.now();
     stateRef.current = newState;
+    setCanvasSize({
+      width: config.gridWidth * config.cellSize,
+      height: config.gridHeight * config.cellSize,
+    });
 
     playStart();
     frameCountRef.current = 0;
@@ -121,7 +153,7 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
       score: 0,
       level: 1,
       speed: config.initialSpeed,
-      highScore: prev.highScore,
+      activePowerUps: [],
     }));
   }, [selectedDifficulty, obstaclesEnabled, renderFrame]);
 
@@ -159,26 +191,20 @@ export function useGameController(canvasRef: React.RefObject<HTMLCanvasElement |
   useInput(onDirection, onPause, onStart);
 
   useEffect(() => {
-    setControllerState((prev) => {
-      if (prev.highScore === highScore && prev.lastScore === lastScore) return prev;
-      return { ...prev, highScore, lastScore };
-    });
-  }, [highScore, lastScore]);
-
-  useEffect(() => {
     renderFrame();
   }, [renderFrame]);
 
   return {
     ...controllerState,
-    activePowerUps: stateRef.current.activePowerUps,
+    highScore,
+    lastScore,
     onStart,
     onPause,
     onResume: resumeGame,
     onDirection,
     onSelectDifficulty,
     onToggleObstacles,
-    canvasWidth: configRef.current.gridWidth * configRef.current.cellSize,
-    canvasHeight: configRef.current.gridHeight * configRef.current.cellSize,
+    canvasWidth: canvasSize.width,
+    canvasHeight: canvasSize.height,
   } as const;
 }
