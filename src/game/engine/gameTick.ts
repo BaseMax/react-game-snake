@@ -1,5 +1,5 @@
 import type { GameState, GameConfig } from "../../types";
-import { GameStatus } from "../../types";
+import { GameStatus, Difficulty } from "../../types";
 import { moveSnake, growSnake, advanceSnake } from "./snake";
 import { spawnFood } from "./food";
 import { checkCollisions } from "./collision";
@@ -36,7 +36,9 @@ export function gameTick(state: GameState, config: GameConfig, now: number): Tic
   const collisions = checkCollisions(newHead, state, config);
 
   if (collisions.wall || collisions.obstacle) {
-    if (!isPhaseMode(state)) {
+    const canWrapWalls = isPhaseMode(state) || (collisions.wall && config.difficulty === Difficulty.Easy);
+
+    if (!canWrapWalls) {
       state.status = GameStatus.GameOver;
       result.died = true;
       return result;
